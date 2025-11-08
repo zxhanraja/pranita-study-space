@@ -74,21 +74,28 @@ const PlannerSetup: React.FC<PlannerSetupProps> = ({ onGenerate, isLoading, subj
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [subjects]);
 
-    const handleWeakSubjectsChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        // FIX: Explicitly type `option` as `HTMLOptionElement` to resolve TypeScript inference issue.
-        const selectedOptions = Array.from(e.target.selectedOptions, (option: HTMLOptionElement) => option.value);
-        setWeakSubjects(selectedOptions);
+    const handleToggleWeakSubject = (subjectName: string) => {
+        setWeakSubjects(prev =>
+            prev.includes(subjectName)
+                ? prev.filter(s => s !== subjectName)
+                : [...prev, subjectName]
+        );
     };
 
-    const handleStrongSubjectsChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-        // FIX: Explicitly type `option` as `HTMLOptionElement` to resolve TypeScript inference issue.
-        const selectedOptions = Array.from(e.target.selectedOptions, (option: HTMLOptionElement) => option.value);
-        setStrongSubjects(selectedOptions);
+    const handleToggleStrongSubject = (subjectName: string) => {
+        setStrongSubjects(prev =>
+            prev.includes(subjectName)
+                ? prev.filter(s => s !== subjectName)
+                : [...prev, subjectName]
+        );
     };
-
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (weakSubjects.length === 0 || strongSubjects.length === 0) {
+            alert('Please select at least one weak and one strong subject.');
+            return;
+        }
         onGenerate(weakSubjects.join(', '), strongSubjects.join(', '), completion);
     }
     
@@ -97,25 +104,51 @@ const PlannerSetup: React.FC<PlannerSetupProps> = ({ onGenerate, isLoading, subj
             <h2 className="text-3xl font-bold text-brand-text-primary mb-2">Create Your BAMS Study Plan</h2>
             <p className="text-brand-text-secondary mb-6">Tell me about your BAMS preparation, and I'll generate a personalized weekly plan to help you excel.</p>
             <form onSubmit={handleSubmit} className="space-y-6">
-                <div>
-                    <label htmlFor="weak-subjects" className="block text-sm font-medium text-brand-text-secondary mb-1">Weak Subjects/Topics</label>
-                    <select multiple id="weak-subjects" value={weakSubjects} onChange={handleWeakSubjectsChange} className="w-full bg-black/20 border border-white/10 rounded p-2 text-brand-text-primary focus:ring-2 focus:ring-brand-accent focus:outline-none h-24" required>
-                        {subjects.length === 0 && <option disabled>Please add a subject first</option>}
-                        {subjects.map(subject => (
-                            <option key={subject.id} value={subject.name} className="bg-zinc-800 text-brand-text-primary p-2">{subject.name}</option>
-                        ))}
-                    </select>
-                    <p className="text-xs text-brand-text-secondary mt-1">Hold Ctrl/Cmd to select multiple subjects.</p>
+                 <div>
+                    <label className="block text-sm font-medium text-brand-text-secondary mb-2">Weak Subjects/Topics</label>
+                    <div className="flex flex-wrap gap-2 p-2 bg-black/20 border border-white/10 rounded-lg min-h-[48px]">
+                        {subjects.length > 0 ? (
+                            subjects.map(subject => (
+                                <button
+                                    type="button"
+                                    key={subject.id}
+                                    onClick={() => handleToggleWeakSubject(subject.name)}
+                                    className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors duration-200 ${
+                                        weakSubjects.includes(subject.name) 
+                                            ? 'bg-brand-accent text-black shadow-md' 
+                                            : 'bg-white/10 text-brand-text-primary hover:bg-white/20'
+                                    }`}
+                                >
+                                    {subject.name}
+                                </button>
+                            ))
+                        ) : (
+                            <p className="text-brand-text-secondary text-sm p-1">Please add subjects first in other sections.</p>
+                        )}
+                    </div>
                 </div>
                  <div>
-                    <label htmlFor="strong-subjects" className="block text-sm font-medium text-brand-text-secondary mb-1">Strong Subjects/Topics</label>
-                    <select multiple id="strong-subjects" value={strongSubjects} onChange={handleStrongSubjectsChange} className="w-full bg-black/20 border border-white/10 rounded p-2 text-brand-text-primary focus:ring-2 focus:ring-brand-accent focus:outline-none h-24" required>
-                        {subjects.length === 0 && <option disabled>Please add a subject first</option>}
-                        {subjects.map(subject => (
-                            <option key={subject.id} value={subject.name} className="bg-zinc-800 text-brand-text-primary p-2">{subject.name}</option>
-                        ))}
-                    </select>
-                     <p className="text-xs text-brand-text-secondary mt-1">Hold Ctrl/Cmd to select multiple subjects.</p>
+                    <label className="block text-sm font-medium text-brand-text-secondary mb-2">Strong Subjects/Topics</label>
+                    <div className="flex flex-wrap gap-2 p-2 bg-black/20 border border-white/10 rounded-lg min-h-[48px]">
+                        {subjects.length > 0 ? (
+                            subjects.map(subject => (
+                                <button
+                                    type="button"
+                                    key={subject.id}
+                                    onClick={() => handleToggleStrongSubject(subject.name)}
+                                    className={`px-3 py-1.5 rounded-md text-sm font-semibold transition-colors duration-200 ${
+                                        strongSubjects.includes(subject.name) 
+                                            ? 'bg-brand-accent text-black shadow-md' 
+                                            : 'bg-white/10 text-brand-text-primary hover:bg-white/20'
+                                    }`}
+                                >
+                                    {subject.name}
+                                </button>
+                            ))
+                         ) : (
+                            <p className="text-brand-text-secondary text-sm p-1">Please add subjects first in other sections.</p>
+                        )}
+                    </div>
                 </div>
                 <div>
                     <label htmlFor="completion" className="block text-sm font-medium text-brand-text-secondary mb-1">Syllabus Completion: <span className="font-bold text-brand-accent">{completion}%</span></label>
