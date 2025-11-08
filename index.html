@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pranita's Study Space</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23facc15%22><path d=%22M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41 .81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z%22/></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              digital: ['Orbitron', 'sans-serif'],
+            },
+            colors: {
+              'brand-accent': '#facc15', // yellow-400
+              'brand-text-primary': '#f4f4f5', // zinc-100
+              'brand-text-secondary': '#a1a1aa', // zinc-400
+            },
+            animation: {
+              'toast-in': 'toast-in 0.5s ease-out forwards',
+              'toast-out': 'toast-out 0.5s ease-in forwards',
+              'modal-in': 'modal-in 0.3s ease-out forwards',
+              'spin': 'spin 1s linear infinite',
+              'aurora': 'aurora 60s linear infinite',
+            },
+            keyframes: {
+              'toast-in': {
+                '0%': { transform: 'translateX(100%)', opacity: '0' },
+                '100%': { transform: 'translateX(0)', opacity: '1' },
+              },
+              'toast-out': {
+                '0%': { transform: 'translateX(0)', opacity: '1' },
+                '100%': { transform: 'translateX(100%)', opacity: '0' },
+              },
+              'modal-in': {
+                '0%': { transform: 'scale(0.95)', opacity: '0' },
+                '100%': { transform: 'scale(1)', opacity: '1' },
+              },
+              spin: {
+                from: { transform: 'rotate(0deg)' },
+                to: { transform: 'rotate(360deg)' },
+              },
+              aurora: {
+                from: {
+                  backgroundPosition: '50% 50%, 50% 50%',
+                },
+                to: {
+                  backgroundPosition: '350% 50%, 350% 50%',
+                },
+              },
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        background-color: #121212;
+        background-image: radial-gradient(at 27% 37%, hsla(215, 98%, 61%, 0.1) 0px, transparent 50%), 
+                          radial-gradient(at 97% 21%, hsla(125, 98%, 72%, 0.1) 0px, transparent 50%),
+                          radial-gradient(at 52% 99%, hsla(355, 98%, 76%, 0.1) 0px, transparent 50%),
+                          radial-gradient(at 10% 29%, hsla(256, 96%, 68%, 0.1) 0px, transparent 50%),
+                          radial-gradient(at 97% 96%, hsla(38, 60%, 74%, 0.1) 0px, transparent 50%),
+                          radial-gradient(at 33% 50%, hsla(222, 67%, 73%, 0.1) 0px, transparent 50%),
+                          radial-gradient(at 79% 53%, hsla(343, 68%, 79%, 0.1) 0px, transparent 50%);
+        background-attachment: fixed;
+        background-size: 200% 200%;
+        animation: aurora 60s linear infinite;
+      }
+      #preloader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #121212;
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 1;
+        transition: opacity 0.5s ease-out;
+      }
+      .heart {
+        width: 100px;
+        height: 90px;
+        position: relative;
+        animation: heartbeat 1.2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+      }
+      .heart:before,
+      .heart:after {
+        content: "";
+        position: absolute;
+        top: 0;
+        width: 52px;
+        height: 80px;
+        border-radius: 50px 50px 0 0;
+        background: #facc15; /* yellow-400 */
+      }
+      .heart:before {
+        left: 50px;
+        transform: rotate(-45deg);
+        transform-origin: 0 100%;
+      }
+      .heart:after {
+        left: 0;
+        transform: rotate(45deg);
+        transform-origin: 100% 100%;
+      }
+      @keyframes heartbeat {
+        0% { transform: scale(0.95); }
+        5% { transform: scale(1.1); }
+        39% { transform: scale(0.85); }
+        45% { transform: scale(1); }
+        60% { transform: scale(0.95); }
+        100% { transform: scale(0.9); }
+      }
+    </style>
+    <script>
+      // Global Error Handler to display critical errors on screen instead of a blank page.
+      window.addEventListener('error', function(event) {
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+          document.body.style.animation = 'none'; // Stop distracting background animation
+          document.body.style.backgroundColor = '#111827';
+          preloader.innerHTML = `
+            <div style="color: #fca5a5; text-align: center; padding: 20px; font-family: monospace; max-width: 90vw; font-size: 14px; line-height: 1.5;">
+              <h1 style="font-size: 1.25rem; margin-bottom: 1rem; color: #f87171; font-weight: bold;">Application Error</h1>
+              <p style="margin-bottom: 0.5rem; color: #d1d5db;">The app failed to load. Here is the exact error:</p>
+              <pre style="background: #1f2937; padding: 1rem; border-radius: 8px; text-align: left; white-space: pre-wrap; word-break: break-all; border: 1px solid #374151;">${event.message}</pre>
+              <p style="margin-top: 1.5rem; font-size: 0.75rem; color: #9ca3af;">Please check the browser console for more technical details.</p>
+            </div>
+          `;
+          preloader.style.opacity = '1';
+          preloader.style.display = 'flex';
+        }
+        event.preventDefault();
+      });
+    </script>
+<link rel="stylesheet" href="/index.css">
+<!-- The conflicting importmap has been removed. It was causing fatal version conflicts on mobile browsers. -->
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "path": "https://aistudiocdn.com/path@^0.12.7",
+    "vite": "https://aistudiocdn.com/vite@^7.2.2",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.0",
+    "@supabase/supabase-js": "https://aistudiocdn.com/@supabase/supabase-js@^2.80.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.29.0",
+    "function-plot": "https://aistudiocdn.com/function-plot@^1.25.1"
+  }
+}
+</script>
+</head>
+  <body class="bg-black text-brand-text-primary">
+    <div id="preloader">
+      <div class="heart"></div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
