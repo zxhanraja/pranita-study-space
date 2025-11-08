@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { GoogleGenAI, Type } from '@google/genai';
 import { useToast } from '../contexts/ToastContext';
-import { StudyPlan, StudyTask } from '../types';
+import { StudyPlan, StudyTask, Subject } from '../types';
 import useLocalStorage from '../hooks/useLocalStorage';
 
 const planSchema = {
@@ -51,14 +51,45 @@ const planSchema = {
   required: ["weeklyFocus", "schedule"]
 };
 
-const PlannerSetup: React.FC<{ onGenerate: (weak: string, strong: string, completion: number) => void; isLoading: boolean; }> = ({ onGenerate, isLoading }) => {
-    const [weakSubjects, setWeakSubjects] = useState('Sanskrit Grammar, Dosha concepts');
-    const [strongSubjects, setStrongSubjects] = useState('Ayurveda Itihas, Basic Anatomy');
+interface PlannerSetupProps {
+    onGenerate: (weak: string, strong: string, completion: number) => void;
+    isLoading: boolean;
+    subjects: Subject[];
+}
+
+const PlannerSetup: React.FC<PlannerSetupProps> = ({ onGenerate, isLoading, subjects }) => {
+    const [weakSubjects, setWeakSubjects] = useState<string[]>([]);
+    const [strongSubjects, setStrongSubjects] = useState<string[]>([]);
     const [completion, setCompletion] = useState(20);
+
+    useEffect(() => {
+        if (subjects.length > 0 && weakSubjects.length === 0) {
+            setWeakSubjects([subjects[0].name]);
+        }
+        if (subjects.length > 1 && strongSubjects.length === 0) {
+            setStrongSubjects([subjects[1].name]);
+        } else if (subjects.length > 0 && strongSubjects.length === 0) {
+            setStrongSubjects([subjects[0].name]);
+        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [subjects]);
+
+    const handleWeakSubjectsChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        // FIX: Explicitly type `option` as `HTMLOptionElement` to resolve TypeScript inference issue.
+        const selectedOptions = Array.from(e.target.selectedOptions, (option: HTMLOptionElement) => option.value);
+        setWeakSubjects(selectedOptions);
+    };
+
+    const handleStrongSubjectsChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+        // FIX: Explicitly type `option` as `HTMLOptionElement` to resolve TypeScript inference issue.
+        const selectedOptions = Array.from(e.target.selectedOptions, (option: HTMLOptionElement) => option.value);
+        setStrongSubjects(selectedOptions);
+    };
+
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        onGenerate(weakSubjects, strongSubjects, completion);
+        onGenerate(weakSubjects.join(', '), strongSubjects.join(', '), completion);
     }
     
     return (
@@ -68,11 +99,23 @@ const PlannerSetup: React.FC<{ onGenerate: (weak: string, strong: string, comple
             <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
                     <label htmlFor="weak-subjects" className="block text-sm font-medium text-brand-text-secondary mb-1">Weak Subjects/Topics</label>
-                    <input type="text" id="weak-subjects" value={weakSubjects} onChange={e => setWeakSubjects(e.target.value)} className="w-full bg-black/20 border border-white/10 rounded p-2 text-brand-text-primary focus:ring-2 focus:ring-brand-accent focus:outline-none" required />
+                    <select multiple id="weak-subjects" value={weakSubjects} onChange={handleWeakSubjectsChange} className="w-full bg-black/20 border border-white/10 rounded p-2 text-brand-text-primary focus:ring-2 focus:ring-brand-accent focus:outline-none h-24" required>
+                        {subjects.length === 0 && <option disabled>Please add a subject first</option>}
+                        {subjects.map(subject => (
+                            <option key={subject.id} value={subject.name} className="bg-zinc-800 text-brand-text-primary p-2">{subject.name}</option>
+                        ))}
+                    </select>
+                    <p className="text-xs text-brand-text-secondary mt-1">Hold Ctrl/Cmd to select multiple subjects.</p>
                 </div>
                  <div>
                     <label htmlFor="strong-subjects" className="block text-sm font-medium text-brand-text-secondary mb-1">Strong Subjects/Topics</label>
-                    <input type="text" id="strong-subjects" value={strongSubjects} onChange={e => setStrongSubjects(e.target.value)} className="w-full bg-black/20 border border-white/10 rounded p-2 text-brand-text-primary focus:ring-2 focus:ring-brand-accent focus:outline-none" required />
+                    <select multiple id="strong-subjects" value={strongSubjects} onChange={handleStrongSubjectsChange} className="w-full bg-black/20 border border-white/10 rounded p-2 text-brand-text-primary focus:ring-2 focus:ring-brand-accent focus:outline-none h-24" required>
+                        {subjects.length === 0 && <option disabled>Please add a subject first</option>}
+                        {subjects.map(subject => (
+                            <option key={subject.id} value={subject.name} className="bg-zinc-800 text-brand-text-primary p-2">{subject.name}</option>
+                        ))}
+                    </select>
+                     <p className="text-xs text-brand-text-secondary mt-1">Hold Ctrl/Cmd to select multiple subjects.</p>
                 </div>
                 <div>
                     <label htmlFor="completion" className="block text-sm font-medium text-brand-text-secondary mb-1">Syllabus Completion: <span className="font-bold text-brand-accent">{completion}%</span></label>
@@ -80,7 +123,7 @@ const PlannerSetup: React.FC<{ onGenerate: (weak: string, strong: string, comple
                 </div>
                  <button
                     type="submit"
-                    disabled={isLoading}
+                    disabled={isLoading || subjects.length === 0}
                     className="w-full bg-brand-accent text-black font-bold py-3 rounded-lg hover:bg-yellow-300 transition-colors disabled:bg-white/10 disabled:text-zinc-500 disabled:cursor-not-allowed flex items-center justify-center"
                 >
                     {isLoading ? (
@@ -89,7 +132,7 @@ const PlannerSetup: React.FC<{ onGenerate: (weak: string, strong: string, comple
                             Generating...
                         </>
                     ) : (
-                        'Generate My Plan'
+                         subjects.length === 0 ? 'Add Subjects First' : 'Generate My Plan'
                     )}
                 </button>
             </form>
@@ -189,8 +232,11 @@ const PlanDisplay: React.FC<{ plan: StudyPlan; onRegenerate: () => void; }> = ({
     );
 };
 
+interface StudyPlannerProps {
+    subjects: Subject[];
+}
 
-const StudyPlanner: React.FC = () => {
+const StudyPlanner: React.FC<StudyPlannerProps> = ({ subjects }) => {
   const [studyPlan, setStudyPlan] = useLocalStorage<StudyPlan | null>('studyPlan', null);
   const [isLoading, setIsLoading] = useState(false);
   const { addToast } = useToast();
@@ -258,7 +304,7 @@ const StudyPlanner: React.FC = () => {
         {studyPlan ? (
             <PlanDisplay plan={studyPlan} onRegenerate={handleRegenerate} />
         ) : (
-            <PlannerSetup onGenerate={handleGeneratePlan} isLoading={isLoading} />
+            <PlannerSetup subjects={subjects} onGenerate={handleGeneratePlan} isLoading={isLoading} />
         )}
     </div>
   );

@@ -401,7 +401,7 @@ const AppContent: React.FC = () => {
             case Page.ToDoList:
                 return <ToDoList tasks={tasks} subjects={subjects} onAddTask={handleAddTask} onUpdateTask={handleUpdateTask} onDeleteTask={handleDeleteTask} />;
             case Page.StudyPlanner:
-                return <StudyPlanner />;
+                return <StudyPlanner subjects={subjects} />;
             case Page.SubjectNotes:
                 return <SubjectNotes notes={notes} subjects={subjects} onAddNote={handleAddNote} onUpdateNote={handleUpdateNote} onDeleteNote={handleDeleteNote} />;
             case Page.ResourceHub:
